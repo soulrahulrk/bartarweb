@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Barter — swap-anything marketplace
 
-## Getting Started
+An OLX-style marketplace built around **barter**: list an item, and others offer
+an item, cash (₹), or both. The owner accepts an offer, then the two parties sort
+out the trade over in-app chat. Built for India, nationwide.
 
-First, run the development server:
+## Tech stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Next.js 16** (App Router, TypeScript) + **React 19**
+- **Tailwind CSS v4** + **shadcn/ui** (radix-ui)
+- **PostgreSQL** + **Prisma 6** ORM
+- **Auth.js (NextAuth v5)** — Google OAuth + Resend email magic-link, database sessions
+- Validation with **Zod**, typed env with **@t3-oss/env-nextjs**
+- Planned: UploadThing (images), Pusher (realtime chat), deploy on Vercel
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Getting started
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. **Install deps**
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. **Configure environment** — copy `.env.example` to `.env` and fill in:
+   - `DATABASE_URL` — a Postgres connection string (e.g. a free [Neon](https://neon.tech) DB)
+   - `AUTH_SECRET` — generate with `npx auth secret` or `openssl rand -base64 32`
+   - `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` — from Google Cloud Console (optional)
+   - `AUTH_RESEND_KEY` — from [Resend](https://resend.com) for email magic-link (optional)
 
-To learn more about Next.js, take a look at the following resources:
+   > Sign-in providers are optional locally — the app boots without them, and the
+   > sign-in page shows whichever you've configured.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **Set up the database**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm run db:push     # create tables from the Prisma schema
+   npm run db:seed     # seed categories
+   ```
 
-## Deploy on Vercel
+4. **Run it**
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```bash
+   npm run dev         # http://localhost:3000
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` / `start` | Production build / serve |
+| `npm run lint` | ESLint |
+| `npm run db:push` | Push schema to the DB (no migration history) |
+| `npm run db:migrate` | Create + apply a dev migration |
+| `npm run db:seed` | Seed categories |
+| `npm run db:studio` | Open Prisma Studio |
+
+## Roadmap (build phases)
+
+- **Phase 0 — Foundation** ✅ scaffold, auth, schema, app shell
+- **Phase 1 — Listings** ✅ CRUD + image upload + browse/search
+- **Phase 2 — Barter offers** ✅ make/accept/reject offers (item / cash / mixed)
+- **Phase 3 — In-app chat** ✅ realtime messaging (Pusher) + phone reveal — **MVP complete**
+- **Phase 4 — Trust & polish** ✅ settings page, favorites/saved listings, ratings & reviews per trade, report listings/users, admin moderation panel (`/admin/reports`, gated by `ADMIN_EMAILS`)
+
+See the full plan in the project plan file.

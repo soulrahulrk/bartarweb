@@ -1,65 +1,114 @@
-import Image from "next/image";
+import Link from "next/link"
+import { ArrowRight, Repeat2, HandCoins, MessagesSquare } from "lucide-react"
+import { CATEGORIES } from "@/lib/categories"
+import { CategoryIcon } from "@/components/category-icon"
+import { ListingGrid } from "@/components/listing-grid"
+import { getRecentListings } from "@/lib/listings"
+import type { ListingCardData } from "@/lib/listings"
+import { Button } from "@/components/ui/button"
 
-export default function Home() {
+export default async function Home() {
+  // Resilient: the landing page renders even before a database is connected.
+  let recent: ListingCardData[] = []
+  try {
+    recent = await getRecentListings(8)
+  } catch {
+    recent = []
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="mx-auto max-w-7xl px-4">
+      {/* Hero */}
+      <section className="flex flex-col items-center gap-6 py-16 text-center sm:py-24">
+        <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm text-muted-foreground">
+          <Repeat2 className="size-4 text-primary" /> Barter, don&apos;t just buy
+        </span>
+        <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
+          Swap anything with people near you
+        </h1>
+        <p className="max-w-2xl text-lg text-muted-foreground">
+          List what you no longer need. Get offers — an item, cash, or both.
+          Accept the one you like and arrange the trade over chat.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button asChild size="lg">
+            <Link href="/listings/new">
+              Post an item <ArrowRight className="size-4" />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/search">Browse listings</Link>
+          </Button>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </section>
+
+      {/* How it works */}
+      <section className="grid gap-6 pb-16 sm:grid-cols-3">
+        {[
+          {
+            icon: Repeat2,
+            title: "List your item",
+            body: "Add photos, a description and whether you want cash, a swap, or both.",
+          },
+          {
+            icon: HandCoins,
+            title: "Get offers",
+            body: "People offer their items, money, or a mix. You review every offer.",
+          },
+          {
+            icon: MessagesSquare,
+            title: "Chat & trade",
+            body: "Accept an offer, chat in-app to sort out details, and make the swap.",
+          },
+        ].map(({ icon: Icon, title, body }) => (
+          <div key={title} className="rounded-xl border p-6">
+            <Icon className="size-7 text-primary" />
+            <h3 className="mt-4 font-semibold">{title}</h3>
+            <p className="mt-1 text-sm text-muted-foreground">{body}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* Fresh listings */}
+      {recent.length > 0 ? (
+        <section className="pb-16">
+          <div className="mb-6 flex items-end justify-between">
+            <h2 className="text-2xl font-semibold">Fresh listings</h2>
+            <Link
+              href="/search"
+              className="text-sm text-muted-foreground hover:text-foreground"
+            >
+              See all
+            </Link>
+          </div>
+          <ListingGrid listings={recent} />
+        </section>
+      ) : null}
+
+      {/* Categories */}
+      <section className="pb-20">
+        <div className="mb-6 flex items-end justify-between">
+          <h2 className="text-2xl font-semibold">Browse by category</h2>
+          <Link
+            href="/search"
+            className="text-sm text-muted-foreground hover:text-foreground"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            See all
+          </Link>
         </div>
-      </main>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {CATEGORIES.map((c) => (
+            <Link
+              key={c.slug}
+              href={`/search?category=${c.slug}`}
+              className="flex flex-col items-center gap-2 rounded-xl border p-4 text-center transition-colors hover:border-primary hover:bg-accent"
+            >
+              <CategoryIcon name={c.icon} className="size-6 text-primary" />
+              <span className="text-sm font-medium">{c.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
-  );
+  )
 }
